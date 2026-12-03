@@ -20,11 +20,13 @@ const TRAINING = [
 function App() {
   const [requests, setRequests] = useState([])
   const [title, setTitle] = useState('')
+  const [page, setPage] = useState('home')
+  const [user, setUser] = useState({ name: 'Guest' })
+  const [selectedRequest, setSelectedRequest] = useState(null)
+  const [reply, setReply] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('Business Support')
   const [message, setMessage] = useState('')
-  const [user, setUser] = useState({ name: 'Guest' })
-  const [page, setPage] = useState('home')
   const [loginName, setLoginName] = useState('')
   const [loginPass, setLoginPass] = useState('')
   const [regName, setRegName] = useState('')
@@ -89,6 +91,53 @@ function App() {
     else setRequests(prev => prev.map(x => x.id === r.id ? { ...x, status: next } : x))
   }
 
+  if (page === 'support') {
+    return (
+      <div style={{ padding: '20px', maxWidth: '900px', margin: 'auto' }}>
+        <h2>Support Agent Dashboard</h2>
+        <p>Agent: {user.name} | <button onClick={() => setPage('home')}>Home</button> <button onClick={() => setPage('admin')}>Go to Admin →</button></p>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ flex: 1, background: 'white', padding: '15px', borderRadius: '10px' }}>
+            <h3>Requests ({requests.length})</h3>
+            {requests.map(r => (
+              <div key={r.id} onClick={() => setSelectedRequest(r)} style={{ padding: '10px', border: '1px solid #eee', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer' }}>
+                <b>{r.title}</b><br /><small>{r.name}</small>
+              </div>
+            ))}
+          </div>
+          <div style={{ flex: 2, background: 'white', padding: '15px', borderRadius: '10px' }}>
+            {selectedRequest ? <>
+              <h3>{selectedRequest.title}</h3>
+              <p>{selectedRequest.description}</p>
+              <textarea value={reply} onChange={e => setReply(e.target.value)} placeholder="Type reply..." style={{ width: '100%', height: '80px' }} />
+              <br /><button onClick={() => { alert('Reply sent'); setReply('') }} style={primaryBtn}>Send Reply</button>
+            </> : <p>Select a request</p>}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (page === 'admin') {
+    return (
+      <div style={{ padding: '20px', maxWidth: '900px', margin: 'auto' }}>
+        <h2>Admin Dashboard</h2>
+        <p>Admin: {user.name} | <button onClick={() => setPage('home')}>Home</button> <button onClick={() => setPage('support')}>← Support</button></p>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ flex: 1, background: 'white', padding: '20px', borderRadius: '10px', textAlign: 'center' }}><h1>{requests.length}</h1><p>Total Requests</p></div>
+        </div>
+        <div style={{ background: 'white', padding: '15px', borderRadius: '10px', marginTop: '15px' }}>
+          {requests.map(r => (
+            <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px', borderBottom: '1px solid #eee' }}>
+              <span>{r.title} - {r.name}</span>
+              <button onClick={async () => { await fetch(`${API}${r.id}/`, { method: 'DELETE' }); setRequests(requests.filter(x => x.id !== r.id)) }}>Delete</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  
   if (page === 'login' || page === 'register') {
     return (
       <div style={{ minHeight: '100vh', background: 'linear-gradient(160deg, #0f766e 0%, #14b8a6 35%, #eef2f5 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'sans-serif' }}>
@@ -147,6 +196,8 @@ function App() {
       <div style={{ maxWidth: '920px', margin: '0 auto' }}>
         <div style={{ background: 'linear-gradient(90deg, #0f766e, #14b8a6)', padding: '22px', borderRadius: '16px', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div><h2 style={{ margin: '0', color: 'white', lineHeight: '1.2' }}>UBUNTU Support</h2><p style={{ margin: '4px 0 0', opacity: 0.9, fontSize: '14px' }}>Hi {user.name}! How can we help today?</p></div>
+        <button onClick={() => setPage('support')} style={{ background: 'white', color: 'black', border: 'none', padding: '9px 14px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' }}>Support</button>
+<button onClick={() => setPage('admin')} style={{ background: 'white', color: 'black', border: 'none', padding: '9px 14px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' }}>Admin</button>
         <button onClick={() => setPage('login')} style={{ background: 'rgba(255,255,255,0.2)', color: 'white', border: 'none', padding: '9px 14px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' }}>Logout</button> 
         </div>
 
